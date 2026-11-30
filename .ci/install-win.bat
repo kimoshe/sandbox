@@ -69,7 +69,8 @@ if /i "%BUILD_PYINSTALLER%"=="True" (
     echo ***** curl pyinstaller v%PYINSTALLER_VER%
     curl -L -O https://github.com/pyinstaller/pyinstaller/archive/refs/tags/v%PYINSTALLER_VER%.zip
     if not exist v%PYINSTALLER_VER%.zip (exit /b 100)
-    7z x v%PYINSTALLER_VER%.zip
+    python -m zipfile -e v%PYINSTALLER_VER%.zip .
+    if ERRORLEVEL 1 (exit /b 105)
     del v%PYINSTALLER_VER%.zip
     if ERRORLEVEL 1 (exit /b 110)
     if not exist pyinstaller-%PYINSTALLER_VER%/bootloader/ (exit /b 120)
