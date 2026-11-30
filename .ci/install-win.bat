@@ -43,7 +43,7 @@ python -V
 ::
 :: get pip up to date
 ::
-::python -m pip install --upgrade pip
+python -m pip install --upgrade pip
 
 :: install wheel
 python -m pip install wheel
