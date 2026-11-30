@@ -102,55 +102,15 @@ for:
     # generate the path to PyQt translations files (used by artisan-win.spec)
     - ps: $env:QT_TRANSL = "$env:PYTHON_PATH/Lib/site-packages/PyQt6/Qt6/translations"
 
-    # generate the path to lrelease (used by build-derived-win.bat)
+    # generate the path to lrelease installed by qt6-tools (used by build-derived-win.bat)
     - ps: $env:LRELEASE_PATH = "$env:PYTHON_PATH\Lib\site-packages\qt6_applications\Qt\bin"
 
     # pull library versions from requirements file
     - ps: $env:PYINSTALLER_VER = Select-String -Path ./src/requirements.txt "pyinstaller==([\d\.]*).*platform_system='Windows'" -List | ForEach-Object {$_.Matches.Groups[1].Value}
     - ps: Write-Host "PYINSTALLER_VER= $env:PYINSTALLER_VER"
 
-#    # Stop for inspection
-#    - ps: $blockRdp = $true; iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
-#
-#    # appveyor_build_worker_image: Visual Studio 2026 does not supply a working lrelease.exe in Qt/6.11
-#    # get the version to use from the requirements
-#    - ps: $env:QTLINGUIST_VER = Select-String -Path ./src/requirements.txt "qtlinguist==([\d\.]*).*platform_system='Windows'" -List | ForEach-Object {$_.Matches.Groups[1].Value}
-#    - ps: Write-Host "QTLINGUIST_VER= $env:QTLINGUIST_VER"
-#    # download and unzip
-#    - ps: |
-#        $ver = $env:QT_LINGUIST_VER
-#        if (-not $ver) {
-#            Write-Error "QT_LINGUIST_VER is not set"
-#            exit 10
-#        }
-#        try {
-#            $releases = Invoke-RestMethod "https://api.github.com/repos/thurask/Qt-Linguist/releases"
-#        } catch {
-#            Write-Error "Failed to fetch releases: $_"
-#            exit 20
-#        }
-#        $tag = ($releases | Where-Object { $_.assets | Where-Object { $_.name -eq "linguist_${ver}.zip" } } | Select-Object -First 1).tag_name
-#        if (-not $tag) {
-#            Write-Error "Version $ver not found in any release"
-#            exit 30
-#        }
-#        try {
-#            Invoke-WebRequest "https://github.com/thurask/Qt-Linguist/releases/download/$tag/linguist_${ver}.zip" -OutFile "linguist_${ver}.zip"
-#        } catch {
-#            Write-Error "Download failed: $_"
-#            exit 40
-#        }
-#        Expand-Archive -Path "linguist_${ver}.zip" -DestinationPath ".\QtLinguist" -Force
-#    - ps: Write-Host "***** Finished install QTLinguist/lrelease"
-#
-#    # Stop for inspection
-#    - ps: $blockRdp = $true; iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
-
     # run the install script
     - cmd: .ci/install-win.bat
-
-    # Stop for inspection
-    - ps: $blockRdp = $true; iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
 
 
   build_script:
