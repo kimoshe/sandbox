@@ -136,6 +136,10 @@ for:
 #  test_script:
 #    - cmd: python -m unittest discover
 
+    #dave TODO REMOVE THIS
+    - echo "warning"
+    - echo "ERRor"
+
   artifacts:
 #    - path: 'generated-win.zip'
     - path: 'src\%artifact_prefix%-win*setup.exe'
@@ -145,7 +149,8 @@ for:
 
   on_finish:
     - echo "Using Python"
-    - python3 -V
+    - python -V
+    - echo "warning"
     - echo "ERRor"
     - ps: |
         $jobId = $env:APPVEYOR_JOB_ID
