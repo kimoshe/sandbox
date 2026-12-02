@@ -128,7 +128,7 @@ for:
     - ps: move -force newfile artisanlib/__init__.py
 
     # Generate signature
-    - python generate_signature.py
+#    - python generate_signature.py
 
     # run the build script
 #    - cmd: build-win3-pi.bat
@@ -138,6 +138,7 @@ for:
 
   artifacts:
 #    - path: 'generated-win.zip'
+    - ps: Write-Host $PWD
     - path: 'src\%artifact_prefix%-win*setup.exe'
 
 #  deploy_script:
@@ -146,11 +147,12 @@ for:
   on_finish:
     - echo "Using Python"
     - python -V
+    - ps: Write-Host $PWD
+    - ps: Write-Host "$($env:USERPROFILE)"
+    - ps: Write-Host "$($script)"
     - ps: |
         Start-Sleep -Seconds 5
         $script = "..\.ci\on-finish-win.ps1"
-        Write-Host "$($env:USERPROFILE)"
-        Write-Host "$($script)"
         if (Test-Path $script) {
             & $script
         } else {
