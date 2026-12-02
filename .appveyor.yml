@@ -153,19 +153,32 @@ for:
     - echo "warning"
     - echo "ERRor"
     - ps: |
+        Start-Sleep -Seconds 5
         $jobId = $env:APPVEYOR_JOB_ID
         $logUrl = "https://ci.appveyor.com/api/buildjobs/$jobId/log"
 
         Write-Host "Fetching build log: $logUrl"
-        $log = (Invoke-WebRequest -Uri $logUrl -UseBasicParsing).Content
+        $response = Invoke-WebRequest -Uri $logUrl -UseBasicParsing
 
-        $matches = $log -split "`n" | Where-Object { $_ -match '(?i)(error|warning)' }
+        if ($response.Content -is [byte[]]) {
+            $log = [System.Text.Encoding]::UTF8.GetString($response.Content)
+        } else {
+            $log = $response.Content
+        }
+
+        if (-not $log) {
+            Write-Host "Warning: empty log response." -ForegroundColor Red
+            exit 0
+        }
+
+        $lines = $log -split "`r?`n"
+        $matches = $lines | Where-Object { $_ -match '(?i)(error|warning)' }
 
         if ($matches) {
-            Write-Host "`n=== Found $($matches.Count) line(s) with 'error' or 'warning' ===" -ForegroundColor Yellow
+            Write-Host "`n=== $($matches.Count) line(s) with 'error' or 'warning' ===" -ForegroundColor Yellow
             $matches | ForEach-Object { Write-Host $_ }
         } else {
-            Write-Host "`nNo errors or warnings found in build log." -ForegroundColor Green
+            Write-Host "`nNo errors or warnings found." -ForegroundColor Green
         }
 #  # uncomment this section for remote desktop connection to build image
 #    - ps: $blockRdp = $true; iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
