@@ -146,7 +146,6 @@ for:
   on_finish:
     - echo "Using Python"
     - python -V
-    - cmd cd
     - ps: |
         Start-Sleep -Seconds 5
         $script = "..\.ci\on-finish-win.ps1"
