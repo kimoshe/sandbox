@@ -138,7 +138,6 @@ for:
 
   artifacts:
 #    - path: 'generated-win.zip'
-    - ps: Write-Host $PWD
     - path: 'src\%artifact_prefix%-win*setup.exe'
 
 #  deploy_script:
