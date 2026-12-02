@@ -163,8 +163,14 @@ for:
 
         $lines = $log -split "`r?`n"
 
-        # Exclude script source lines (contain PowerShell syntax)
-        $lines = $lines | Where-Object { $_ -notmatch '\$(matches|log|lines|response|jobId|logUrl)' }
+        # Tag script-echo lines, then exclude them
+        $lines = $lines | ForEach-Object {
+            if ($_ -match 'Write-Host|\$matches|\$lines|\$log|\$response|\.ps1') {
+                "[SCRIPT]$_"
+            } else {
+                $_
+            }
+        } | Where-Object { $_ -notmatch '^\[SCRIPT\]' }
 
         $found = $lines | Where-Object { $_ -match '(?i)(error|warning)' }
 
