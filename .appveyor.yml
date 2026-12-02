@@ -151,7 +151,6 @@ for:
         $jobId = $env:APPVEYOR_JOB_ID
         $logUrl = "https://ci.appveyor.com/api/buildjobs/$jobId/log"
 
-        Write-Host "Fetching build log: $logUrl"
         $response = Invoke-WebRequest -Uri $logUrl -UseBasicParsing
 
         if ($response.Content -is [byte[]]) {
@@ -160,30 +159,21 @@ for:
             $log = $response.Content
         }
 
-        if (-not $log) {
-            Write-Host "Empty log response." -ForegroundColor Red
-            exit 0
-        }
+        if (-not $log) { exit 0 }
 
         $lines = $log -split "`r?`n"
 
-        # Only search lines BEFORE this script's own output
-        $markerIndex = ($lines | ForEach-Object { $_ -match 'Fetching build log' } | Select-Object -First 1)
-        if ($markerIndex) {
-            # Find the index of that line
-            $idx = [array]::IndexOf($lines, ($lines | Where-Object { $_ -match 'Fetching build log' } | Select-Object -First 1))
-            $lines = $lines[0..($idx - 1)]
-        }
+        # Exclude script source lines (contain PowerShell syntax)
+        $lines = $lines | Where-Object { $_ -notmatch '\$(matches|log|lines|response|jobId|logUrl)' }
 
-        $matches = $lines | Where-Object { $_ -match '(?i)(error|warning)' }
+        $found = $lines | Where-Object { $_ -match '(?i)(error|warning)' }
 
-        if ($matches) {
-            Write-Host "`n=== $($matches.Count) line(s) with 'error' or 'warning' ===" -ForegroundColor Yellow
-            $matches | ForEach-Object { Write-Host $_ }
+        if ($found) {
+            Write-Host "`n=== $($found.Count) matching line(s) ===" -ForegroundColor Yellow
+            $found | ForEach-Object { Write-Host $_ }
         } else {
             Write-Host "`nNo errors or warnings found." -ForegroundColor Green
         }
-
 #  # uncomment this section for remote desktop connection to build image
 #    - ps: $blockRdp = $true; iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
 
