@@ -136,10 +136,6 @@ for:
 #  test_script:
 #    - cmd: python -m unittest discover
 
-    #dave TODO REMOVE THIS
-    - echo "warning"
-    - echo "ERRor"
-
   artifacts:
 #    - path: 'generated-win.zip'
     - path: 'src\%artifact_prefix%-win*setup.exe'
@@ -150,8 +146,6 @@ for:
   on_finish:
     - echo "Using Python"
     - python -V
-    - echo "warning"
-    - echo "ERRor"
     - ps: |
         Start-Sleep -Seconds 5
         $jobId = $env:APPVEYOR_JOB_ID
@@ -167,11 +161,20 @@ for:
         }
 
         if (-not $log) {
-            Write-Host "Warning: empty log response." -ForegroundColor Red
+            Write-Host "Empty log response." -ForegroundColor Red
             exit 0
         }
 
         $lines = $log -split "`r?`n"
+
+        # Only search lines BEFORE this script's own output
+        $markerIndex = ($lines | ForEach-Object { $_ -match 'Fetching build log' } | Select-Object -First 1)
+        if ($markerIndex) {
+            # Find the index of that line
+            $idx = [array]::IndexOf($lines, ($lines | Where-Object { $_ -match 'Fetching build log' } | Select-Object -First 1))
+            $lines = $lines[0..($idx - 1)]
+        }
+
         $matches = $lines | Where-Object { $_ -match '(?i)(error|warning)' }
 
         if ($matches) {
@@ -180,6 +183,7 @@ for:
         } else {
             Write-Host "`nNo errors or warnings found." -ForegroundColor Green
         }
+
 #  # uncomment this section for remote desktop connection to build image
 #    - ps: $blockRdp = $true; iex ((new-object net.webclient).DownloadString('https://raw.githubusercontent.com/appveyor/ci/master/scripts/enable-rdp.ps1'))
 
