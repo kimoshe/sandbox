@@ -1,4 +1,3 @@
-Start-Sleep -Seconds 5
 $jobId = $env:APPVEYOR_JOB_ID
 $logUrl = "https://ci.appveyor.com/api/buildjobs/$jobId/log"
 

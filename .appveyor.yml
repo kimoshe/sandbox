@@ -146,7 +146,14 @@ for:
   on_finish:
     - echo "Using Python"
     - python -V
-    - ps ~/.ci/on-finish-win.ps1
+    - ps: |
+        Start-Sleep -Seconds 5
+        $script = "$env:USERPROFILE\.ci\on-finish-win.ps1"
+        if (Test-Path $script) {
+            & $script
+        } else {
+            Write-Host "on-finish-win.ps1 not found, skipping." -ForegroundColor DarkGray
+        }
 #    - ps: |
 #        Start-Sleep -Seconds 5
 #        $jobId = $env:APPVEYOR_JOB_ID
