@@ -114,6 +114,8 @@ for:
 
 
   build_script:
+    - cmd: echo ERRor
+
     - cmd: echo Windows Build
     - cmd: cd src
 
@@ -146,17 +148,7 @@ for:
   on_finish:
     - echo "Using Python"
     - python -V
-    - ps: Write-Host $PWD
-    - ps: Write-Host "$($env:USERPROFILE)"
-    - ps: Write-Host "$($script)"
-    - ps: |
-        Start-Sleep -Seconds 5
-        $script = "..\.ci\on-finish-win.ps1"
-        if (Test-Path $script) {
-            & $script
-        } else {
-            Write-Host "on-finish-win.ps1 not found, skipping."
-        }
+    - ps: '& "..\.ci\on-finish-win.ps1"'  # assumes we entered in \src
 
 #    - ps: |
 #        Start-Sleep -Seconds 5
